@@ -1,0 +1,1048 @@
+:root {
+  --bg: #1c191d;
+  --hover: #2c2c2c;
+  --surface: #2b2b2b;
+  --line: #3a3a3a;
+  --text: #ededed;
+  --muted: #a3a3a3;
+  --accent: #e0a84a;
+  --main: #e0a84a;
+  /* Main as text; light theme needs a deeper shade than the fill to stay readable. */
+  --main-ink: var(--main);
+  --main-tint: #383126;
+  --on-main: #1a1408;
+  --bench: #6fb3d9;
+  --on-bench: #08141a;
+  --need: #7ed69a;
+  --danger: #e07070;
+  --radius: 12px;
+  /* For elements nested inside a --radius container, so the corners stay concentric. */
+  --radius-sm: 4px;
+  --pill: 999px;
+  --tab-portrait: 32px;
+  --tab-pad: 10px;
+  --bar-pad: 16px;
+  /* One lord tab: portrait + tab padding + tab border. */
+  --tab-h: calc(var(--tab-portrait) + 2 * var(--tab-pad) + 2px);
+  /* Height of the sticky lord bar; the sticky filter bar docks right below it. */
+  --tabs-bar-h: calc(var(--tab-h) + 2 * var(--bar-pad));
+  color-scheme: dark;
+}
+/* Status hues are darkened so they hold 4.5:1 as text on light surfaces; fills then take white text. */
+:root[data-theme='light'] {
+  --bg: #f3eee4;
+  --hover: #e8e1d3;
+  --surface: #e9e0cf;
+  --line: #cbbea5;
+  --text: #1f1b16;
+  --muted: #5c5447;
+  --accent: #835709;
+  --main: #e0a84a;
+  --main-ink: #a35700;
+  --main-tint: #e9dcc3;
+  --on-main: #1a1408;
+  --bench: #2a6e98;
+  --on-bench: #ffffff;
+  --need: #25774a;
+  --danger: #b33a3a;
+  color-scheme: light;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    14px/1.45 Inter,
+    system-ui,
+    sans-serif;
+}
+header {
+  padding: 20px 16px 12px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+h1 {
+  font:
+    600 22px Cinzel,
+    serif;
+  margin: 0 0 4px;
+  letter-spacing: 0.5px;
+}
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.themeToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.helpBtn,
+.helpClose {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font:
+    600 14px Inter,
+    sans-serif;
+  cursor: pointer;
+}
+.helpBtn:hover,
+.helpClose:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+.help {
+  --help-pad: 24px;
+  /* 600px of content + side padding + border. */
+  width: min(calc(600px + 2 * var(--help-pad) + 2px), calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  /* Closed state; allow-discrete on display/overlay keeps the dialog visible while it animates out. */
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.2s ease-out,
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
+}
+.help[open] {
+  opacity: 1;
+  transform: none;
+}
+/* Where the open transition starts from (must come after .help[open]). */
+@starting-style {
+  .help[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+.help::backdrop {
+  background-color: transparent;
+  transition:
+    background-color 0.2s,
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
+}
+.help[open]::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
+}
+@starting-style {
+  .help[open]::backdrop {
+    background-color: transparent;
+  }
+}
+/* The dialog is the scroll container, so the header sticks to its top while the steps scroll. */
+.helpHead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px var(--help-pad);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.helpHead h2 {
+  margin: 0;
+}
+.help ol {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 20px var(--help-pad) 36px;
+  list-style: none;
+}
+.help img {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+.help p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.help p b {
+  color: var(--text);
+}
+.sub {
+  color: var(--muted);
+  font-size: 13px;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.bar {
+  flex: 1;
+  min-width: 160px;
+  height: 8px;
+  background: var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.bar > i {
+  display: block;
+  height: 100%;
+  background: var(--need);
+  transition: width 0.2s;
+}
+main {
+  --main-pad-bottom: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px var(--main-pad-bottom);
+}
+/* One screen minus the sticky bars and main's bottom padding: when a search shrinks the list, the
+   browser's scroll clamp then lands the first result right under the sticky filter bar.
+   47px is the collapsed filter bar (a chip row + its 16px bottom padding); when it's taller
+   (panel open), the results just sit a little lower. */
+.results {
+  min-height: calc(100dvh - var(--tabs-bar-h) - 47px - var(--main-pad-bottom));
+}
+
+/* Sticky, with an opaque background that also covers main's side gutters so nothing shows through. */
+.routeTabs {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0 -16px;
+  padding: var(--bar-pad);
+  background: var(--bg);
+}
+.routeTab {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: var(--tab-pad) 12px;
+  cursor: pointer;
+  font:
+    600 17px Cinzel,
+    serif;
+  text-align: left;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    background-color 0.4s,
+    border-color 0.4s,
+    color 0.4s;
+}
+.routeTab:hover {
+  background: var(--hover);
+}
+.routeTab .portrait {
+  width: var(--tab-portrait);
+  height: var(--tab-portrait);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--line);
+  transition: opacity 0.3s;
+}
+/* Growing this from 0 carries the name smoothly from beside the portrait to the right edge. */
+.routeTab .spacer {
+  flex-grow: 0;
+  transition: flex-grow 0.5s var(--ease);
+}
+/* On narrow tabs the name gives way (with an ellipsis) so the portrait and count always fit. */
+.routeTab .tabName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.routeTab .portrait,
+.routeTab .count {
+  flex: none;
+}
+.routeTab .count {
+  margin-left: auto;
+  transition:
+    background-color 0.4s,
+    color 0.4s;
+}
+
+/* Selected tab: a banner in the lord's house color with their art fading in from the left. */
+.routeTab.on,
+.routeTab.on:hover {
+  background: var(--house);
+  border-color: var(--house);
+  color: #fff;
+}
+.routeTab.on .portrait {
+  opacity: 0;
+}
+.routeTab.on .spacer {
+  flex-grow: 1;
+}
+.routeTab .bannerArt {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 65%;
+  height: 100%;
+  object-fit: cover;
+  /* Fades the art into the house color so the name on the right stays readable. */
+  mask-image: linear-gradient(to right, #000 55%, transparent);
+  animation: banner-art-in 0.6s var(--ease);
+}
+.routeTab.on .tabName {
+  position: relative;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+.routeTab.on .count {
+  position: relative;
+  background: #fff;
+  color: var(--house);
+}
+@keyframes banner-art-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8%);
+  }
+}
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--pill);
+  background: var(--line);
+  color: var(--text);
+  font:
+    600 12px Inter,
+    sans-serif;
+}
+.chev {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+/* Label + chips wrap together, so a label never ends up alone at the end of a line. */
+.toolGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.unitsBar {
+  position: sticky;
+  top: var(--tabs-bar-h);
+  /* Above the lord bar so focus rings on the first row can draw over its bottom padding. */
+  z-index: 11;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin: 0 -16px;
+  padding: 0 16px 16px;
+  background: var(--bg);
+}
+.filterBody {
+  /* Last in the DOM (it opens below the row on narrow screens); on one line it leads. */
+  order: -1;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* Only shown below 1000px, where the filters collapse behind it. */
+.filterToggle {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+.filterToggle .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.viewToggle {
+  display: flex;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  overflow: hidden;
+}
+.viewToggle button {
+  display: grid;
+  place-items: center;
+  padding: 5px 10px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.viewToggle button:hover {
+  color: var(--text);
+}
+.viewToggle button.on {
+  background: var(--hover);
+  color: var(--text);
+}
+/* Inset so the ring isn't clipped by the group's rounded overflow. */
+.viewToggle button:focus-visible {
+  outline-offset: -2px;
+}
+.chip {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: var(--pill);
+  padding: 5px 12px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.chip:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+.chip.on {
+  color: var(--text);
+  border-color: var(--text);
+}
+/* Fixed width so the chips after "Filter" and "Sort" start at the same x. */
+.label {
+  width: 40px;
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+/* Search + view toggle sit together with chip spacing, pushed to the end of the bar. */
+.searchGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.searchBox {
+  position: relative;
+  display: flex;
+  min-width: 140px;
+  flex: 1;
+  max-width: 240px;
+}
+.unitsBar input {
+  width: 100%;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: var(--pill);
+  /* Right padding leaves room for the clear button. */
+  padding: 5px 30px 5px 12px;
+  font: inherit;
+  font-size: 13px;
+}
+.unitsBar input::placeholder {
+  color: var(--muted);
+}
+/* Replaced by .clearBtn, which stays visible whenever there's text (the native one only shows on hover/focus). */
+.unitsBar input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.clearBtn {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.clearBtn:hover {
+  color: var(--text);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 10px;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.15s;
+}
+.card.need {
+  background: var(--surface);
+  border-color: transparent;
+}
+.card.elsewhere {
+  opacity: 0.4;
+}
+.card.elsewhere:hover {
+  opacity: 0.85;
+}
+.card.na {
+  opacity: 0.3;
+}
+.top {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.pic {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--line);
+  object-fit: cover;
+  flex: none;
+}
+.name {
+  font-weight: 600;
+  font-size: 15px;
+}
+.ch {
+  font-size: 12px;
+  color: var(--muted);
+  /* Keeps the line when empty so names sit at the same height on every card. */
+  min-height: 1.45em;
+}
+.req {
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 1.45em;
+}
+.req b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.note {
+  font-size: 12px;
+  color: var(--muted);
+  min-height: calc(2 * 1.45em);
+}
+.auto {
+  color: var(--need);
+}
+.top > div:nth-child(2) {
+  align-self: center;
+  min-width: 0;
+}
+.others {
+  margin-left: auto;
+  display: flex;
+  gap: 5px;
+}
+/* Lord portrait with a colored bar underneath: gold = Main, blue = Sub. */
+.lordMark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.lordMark img {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--line);
+}
+.lordMark::after {
+  content: '';
+  width: 16px;
+  height: 4px;
+  background: var(--bench);
+}
+.lordMark.main::after {
+  background: var(--main);
+}
+.tag {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: var(--pill);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.tag.main {
+  color: var(--main-ink);
+  border-color: var(--main-ink);
+}
+.tag.bench {
+  color: var(--bench);
+  border-color: var(--bench);
+}
+.actions {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+}
+.actions button {
+  flex: 1;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: var(--pill);
+  padding: 5px 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.actions button:enabled:not(.on-main, .on-bench):hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+.actions button.on-main {
+  background: var(--main);
+  border-color: var(--main);
+  color: var(--on-main);
+  font-weight: 600;
+}
+.actions button.on-bench {
+  background: var(--bench);
+  border-color: var(--bench);
+  color: var(--on-bench);
+  font-weight: 600;
+}
+.card.compact .pic {
+  width: 40px;
+  height: 40px;
+}
+.card.compact .actions button {
+  padding: 3px 0;
+  font-size: 12px;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  /* Clips the header's hover background to the rounded corners. */
+  overflow: hidden;
+}
+.panel h2 {
+  margin: 0;
+}
+.panelToggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 12px 14px;
+  cursor: pointer;
+  text-align: left;
+}
+.panelToggle:hover {
+  background: var(--hover);
+}
+.panelToggle:hover .chev {
+  color: var(--text);
+}
+/* Inset so the ring isn't clipped by the panel's overflow. */
+.panelToggle:focus-visible {
+  outline-offset: -2px;
+}
+.panelBody {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.panelSort {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 12px 8px;
+}
+/* The body's vertical padding keeps the column dividers off the panel's edges. */
+.roster {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.col {
+  padding: 8px;
+  min-width: 0;
+}
+.col + .col {
+  border-left: 1px solid var(--line);
+}
+/* Drag between lists: the source row fades until dropped; a list that accepts it lights up. */
+.row.movable .handle {
+  cursor: grab;
+}
+.row.dragging {
+  opacity: 0.4;
+}
+/* Text color at low opacity: a faint white on dark, a faint shade on light. */
+.col.dropOver {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border-radius: var(--radius-sm);
+}
+.row:hover {
+  background: var(--hover);
+}
+.row > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  background: var(--line);
+}
+.row .right {
+  flex: none;
+  overflow: visible;
+  gap: 6px;
+}
+/* The drag handle stretches up to the tag, with the stats at its right end. */
+.row .handle {
+  flex: 1;
+}
+.row .nm {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row .stats {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin-left: auto;
+}
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+  /* Not selectable, so dragging across the numbers never starts a text selection. */
+  user-select: none;
+}
+.row .stat img {
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  background: none;
+}
+/* The pale star (and heart edge) need a hint of outline to stand out on the light background. */
+:root[data-theme='light'] .row .stat img {
+  filter: drop-shadow(0 0 0.75px rgb(0 0 0 / 0.55));
+}
+/* Fixed 2-digit slot so 1- and 2-digit values don't shift the row. */
+.stat .val {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}
+.row .tag {
+  /* Flex-centred so the label stays in the middle when touch screens make the tag taller
+     (the Lord tag is a span, which wouldn't centre its text on its own). */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.45;
+}
+button.tag {
+  cursor: pointer;
+}
+.removeBtn,
+.removeSlot {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.removeBtn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--danger);
+  cursor: pointer;
+}
+.removeBtn:hover {
+  background: var(--hover);
+}
+/* Same 1px weight as the tag borders beside it, at any icon size. */
+.removeBtn svg * {
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+button.tag:hover {
+  background: var(--hover);
+}
+.row.lord {
+  background: var(--main-tint);
+  margin-bottom: 4px;
+}
+.tag.lord {
+  background: var(--main);
+  border-color: var(--main);
+  color: var(--on-main);
+  font-weight: 600;
+}
+h2 {
+  font:
+    600 16px Inter,
+    sans-serif;
+  color: var(--text);
+  margin: 24px 0 8px;
+}
+.planActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.planBtn,
+.reset {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: var(--pill);
+  padding: 4px 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.planBtn:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+.reset {
+  color: var(--danger);
+}
+.reset:hover {
+  border-color: var(--danger);
+}
+.unitsTitle {
+  margin-bottom: 16px;
+}
+
+/* Four recruited lists only fit name + stats + tag at main's full width, so pair them up below it. */
+@media (max-width: 1200px) {
+  .roster {
+    grid-template-columns: repeat(2, 1fr);
+    /* Keeps the horizontal divider off the panel's side borders. */
+    padding-inline: 8px;
+  }
+  .col:nth-child(3) {
+    border-left: 0;
+  }
+  .col:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 1000px) {
+  :root {
+    --tab-portrait: 28px;
+    --tab-pad: 8px;
+  }
+  .routeTab {
+    gap: 8px;
+    padding-inline: 10px;
+    font-size: 15px;
+  }
+}
+/* Filter + Sort + search + view toggle only fit on one line from 1000px, so collapse them below. */
+/* Below 1000px: one row of [Filters][search][view], with Filter/Sort opening in a panel below it. */
+@media (max-width: 999px) {
+  .unitsBar {
+    gap: 8px;
+  }
+  .filterToggle {
+    display: inline-flex;
+  }
+  /* Open, the button becomes a tab joined to the panel: it takes the panel's background and
+     reaches down through the 8px row gap (negative margin, so the row height doesn't change). */
+  .filterToggle.on,
+  .filterToggle.on:hover {
+    position: relative;
+    background: var(--surface);
+    border-color: var(--surface);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding-bottom: calc(5px + 8px);
+    margin-bottom: -8px;
+  }
+  /* Concave fillet where the tab's right edge meets the panel's top edge. */
+  .filterToggle.on::after {
+    content: '';
+    position: absolute;
+    left: calc(100% + 1px);
+    bottom: -1px;
+    width: var(--radius);
+    height: var(--radius);
+    background: radial-gradient(
+      circle at top right,
+      transparent var(--radius),
+      var(--surface) calc(var(--radius) + 0.5px)
+    );
+  }
+  .searchGroup {
+    flex: 1;
+    margin-left: 0;
+  }
+  .searchBox {
+    max-width: none;
+  }
+  .filterBody {
+    order: 0;
+    flex-basis: 100%;
+    padding: 12px;
+    background: var(--surface);
+    /* Square top-left, where the tab joins. */
+    border-radius: 0 var(--radius) var(--radius) var(--radius);
+  }
+  .filterBody:not(.open) {
+    display: none;
+  }
+}
+/* Below this, four tabs in a row leave too little room for "Theodora". */
+@media (max-width: 860px) {
+  :root {
+    /* Two rows of tabs plus the grid's 8px row gap. */
+    --tabs-bar-h: calc(2 * var(--tab-h) + 8px + 2 * var(--bar-pad));
+  }
+  .routeTabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .roster {
+    grid-template-columns: 1fr;
+    padding-inline: 0;
+  }
+  /* Just enough to keep each Sort chip on one row at 390px. */
+  .filterBody {
+    padding: 10px;
+  }
+  .toolGroup {
+    gap: 6px;
+  }
+  /* Inset so the stacked dividers don't touch the panel's side borders. */
+  .col {
+    margin: 0 8px;
+    padding-inline: 0;
+  }
+  .col + .col {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  /* Bar on its own line, count and Reset below it. */
+  .bar {
+    flex-basis: 100%;
+  }
+  .planActions {
+    margin-left: auto;
+  }
+  .chip {
+    padding-inline: 10px;
+  }
+}
+/* Small phones: ~80px is left for the name in a 2×2 tab, so shrink everything around it. */
+@media (max-width: 430px) {
+  :root {
+    --tab-portrait: 24px;
+  }
+  .routeTab {
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}
+@media (pointer: coarse) {
+  /* Matches the remove button, so the tag is easier to tap without turning into a tall oval. */
+  .row .tag {
+    min-height: 28px;
+  }
+  /* iOS Safari zooms into any focused input under 16px, which also pulls the sticky bars out of view. */
+  .unitsBar input {
+    font-size: 16px;
+  }
+  .removeBtn,
+  .removeSlot {
+    width: 28px;
+    height: 28px;
+  }
+  .removeBtn svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+}

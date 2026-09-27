@@ -1,0 +1,79 @@
+<!doctype html>
+<!--
+  Driver page for scripts/capture-help.sh (copied into dist/ while it runs).
+  ?shot=N loads the app with that step's saved state, outlines the element the step is about,
+  then writes the regions to crop into <title> as ImageMagick geometries in device pixels (2x).
+-->
+<body style="margin: 0">
+  <script>
+    const shot = +new URLSearchParams(location.search).get('shot')
+    const card = (d, name) =>
+      [...d.querySelectorAll('.card')].find((c) => c.querySelector('.name')?.textContent === name)
+    const rosterTag = (d, name) =>
+      [...d.querySelectorAll('.panel .row')]
+        .find((r) => r.textContent.includes(name))
+        .querySelector('button.tag')
+
+    // state: what the app loads with; hl: elements to outline; crop: regions to cut out (appended
+    // side by side). A crop entry can be an array, meaning the box around all of those elements.
+    const SHOTS = {
+      1: {
+        state: { route: 'Leda', open: false, picks: {} },
+        hl: (d) => [d.querySelector('.routeTab.on')],
+        crop: (d) => [[...d.querySelectorAll('.routeTab')].slice(2)]
+      },
+      2: {
+        state: { route: 'Cai', open: false, picks: { Cai: { Diego: 'main', Ninae: 'bench' } } },
+        hl: (d) => [
+          card(d, 'Diego').querySelector('.actions'),
+          card(d, 'Ninae').querySelector('.actions')
+        ],
+        crop: (d) => [card(d, 'Diego'), card(d, 'Ninae')]
+      },
+      3: {
+        state: { route: 'Leda', open: false, picks: { Cai: { Diego: 'main' } } },
+        hl: (d) => [card(d, 'Diego').querySelector('.others')],
+        crop: (d) => [card(d, 'Diego'), card(d, 'Ninae')]
+      },
+      4: {
+        state: {
+          route: 'Cai',
+          open: true,
+          picks: { Cai: { Io: 'main', Diego: 'bench' }, Dietrich: { Dante: 'main' } }
+        },
+        hl: (d) => [rosterTag(d, 'Io')],
+        crop: (d) => [[...d.querySelectorAll('.panel .col')].slice(0, 2)]
+      }
+    }[shot]
+
+    localStorage.setItem('fefw-theme', 'dark')
+    localStorage.setItem('fefw-planner-v1', JSON.stringify(SHOTS.state))
+  </script>
+  <iframe id="f" src="index.html" style="border: 0; width: 100vw; height: 100vh"></iframe>
+  <script>
+    const PAD = 10
+    const DPR = 2
+    f.onload = () =>
+      // Wait out the banner's select animation before measuring.
+      setTimeout(() => {
+        const d = f.contentDocument
+        d.head.insertAdjacentHTML(
+          'beforeend',
+          '<style>.help-hl { outline: 3px solid #e0a84a !important; outline-offset: 3px !important; }</style>'
+        )
+        SHOTS.hl(d).forEach((el) => el.classList.add('help-hl'))
+        document.title = SHOTS.crop(d)
+          .map((entry) => {
+            const rs = [entry].flat().map((el) => el.getBoundingClientRect())
+            const left = Math.min(...rs.map((r) => r.left))
+            const top = Math.min(...rs.map((r) => r.top))
+            const x = Math.max(0, left - PAD)
+            const y = Math.max(0, top - PAD)
+            const w = Math.max(...rs.map((r) => r.right)) - left + 2 * PAD
+            const h = Math.max(...rs.map((r) => r.bottom)) - top + 2 * PAD
+            return `${Math.round(w * DPR)}x${Math.round(h * DPR)}+${Math.round(x * DPR)}+${Math.round(y * DPR)}`
+          })
+          .join(' ')
+      }, 900)
+  </script>
+</body>
