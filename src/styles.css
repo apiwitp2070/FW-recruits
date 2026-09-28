@@ -320,6 +320,12 @@ main {
   object-fit: cover;
   /* Fades the art into the house color so the name on the right stays readable. */
   mask-image: linear-gradient(to right, #000 55%, transparent);
+  /* Present (and downloaded) on every tab, only shown on the selected one. */
+  visibility: hidden;
+}
+/* The animation starts when the tab gains .on, i.e. on each selection. */
+.routeTab.on .bannerArt {
+  visibility: visible;
   animation: banner-art-in 0.6s var(--ease);
 }
 .routeTab.on .tabName {

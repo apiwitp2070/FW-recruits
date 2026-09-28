@@ -30,14 +30,14 @@ export default function RouteTabs({ picks, route, onSelect }: Props) {
             style={{ '--house': HOUSE_COLOR[r] } as CSSProperties}
             onClick={() => onSelect(r)}
           >
-            {on && (
-              <img
-                className="bannerArt"
-                src={imgUrl(`banner-${r.toLowerCase()}.webp`)}
-                alt=""
-                draggable={false}
-              />
-            )}
+            {/* Always rendered (hidden by CSS until selected) so every banner downloads with the
+                page and the first switch to a lord doesn't wait on the network. */}
+            <img
+              className="bannerArt"
+              src={imgUrl(`banner-${r.toLowerCase()}.webp`)}
+              alt=""
+              draggable={false}
+            />
             {/* Stays in the layout (fading out when selected) so the name slides from where it was. */}
             <img className="portrait" src={imgUrl(LORDS[r].img)} alt="" draggable={false} />
             <span className="spacer" />
