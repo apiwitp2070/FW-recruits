@@ -298,6 +298,18 @@ export default function App() {
           )}
         </div>
       </main>
+
+      <footer>
+        Recruitment data from the{' '}
+        <a
+          href="https://game8.co/games/Fire-Emblem-Fortunes-Weave/archives/620957"
+          target="_blank"
+          rel="noopener"
+        >
+          Game8 recruitment guide
+        </a>
+        .
+      </footer>
     </>
   )
 }

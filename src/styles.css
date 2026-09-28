@@ -26,11 +26,12 @@
   --tab-h: calc(var(--tab-portrait) + 2 * var(--tab-pad) + 2px);
   /* Height of the sticky lord bar; the sticky filter bar docks right below it. */
   --tabs-bar-h: calc(var(--tab-h) + 2 * var(--bar-pad));
+  --footer-h: 48px;
   color-scheme: dark;
 }
 /* Status hues are darkened so they hold 4.5:1 as text on light surfaces; fills then take white text. */
 :root[data-theme='light'] {
-  --bg: #f3eee4;
+  --bg: rgb(251, 248, 241);
   --hover: #e8e1d3;
   --surface: #e9e0cf;
   --line: #cbbea5;
@@ -223,12 +224,24 @@ main {
   margin: 0 auto;
   padding: 0 16px var(--main-pad-bottom);
 }
-/* One screen minus the sticky bars and main's bottom padding: when a search shrinks the list, the
-   browser's scroll clamp then lands the first result right under the sticky filter bar.
+/* One screen minus the sticky bars, main's bottom padding and the footer: when a search shrinks the
+   list, the browser's scroll clamp then lands the first result right under the sticky filter bar.
    47px is the collapsed filter bar (a chip row + its 16px bottom padding); when it's taller
    (panel open), the results just sit a little lower. */
 .results {
-  min-height: calc(100dvh - var(--tabs-bar-h) - 47px - var(--main-pad-bottom));
+  min-height: calc(100dvh - var(--tabs-bar-h) - 47px - var(--main-pad-bottom) - var(--footer-h));
+}
+footer {
+  /* Fixed height (one 16px line + padding) so .results can subtract it exactly. */
+  height: var(--footer-h);
+  padding: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--muted);
+}
+footer a {
+  color: inherit;
 }
 
 /* Sticky, with an opaque background that also covers main's side gutters so nothing shows through. */
