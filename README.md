@@ -2,8 +2,7 @@
 
 A planner for recruiting units across the four Flame Lord paths in Part I of _Fire Emblem: Fortune's Weave_. Mark who joins on each path, see who's still missing, and check each unit's Support and Renown requirements at a glance.
 
-<!-- DEMO VIDEO: drag demo.mp4 into this README in GitHub's web editor, then replace this comment with the
-     https://github.com/user-attachments/assets/... link it generates (on its own line). -->
+https://github.com/user-attachments/assets/17515de2-503e-421c-8904-870da3b8efa4
 
 ## How to use
 
