@@ -3,8 +3,9 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  // Relative base so the build works at a domain root (Netlify/Vercel) or a subpath (GitHub Pages).
-  base: './',
+  // Absolute base so assets resolve at /fw-recruits without a trailing slash; a relative base would
+  // resolve ./assets against the site root there.
+  base: '/fw-recruits/',
   plugins: [react()],
   // Keep portraits as separate cacheable files instead of base64 inside the JS bundle.
   build: { assetsInlineLimit: 0 }
