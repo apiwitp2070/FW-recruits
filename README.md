@@ -61,4 +61,4 @@ To regenerate media from the built app:
 
 Recruitment data from the [Game8 recruitment guide](https://game8.co/games/Fire-Emblem-Fortunes-Weave/archives/620957).
 
-I do not own any assets, trademark and any data in-game. All rights belong to Nintendo and original owner.
+Project is created as a tool for personal use only. I do not own any assets, trademark and any data in-game. All rights belong to Nintendo and original owner.
